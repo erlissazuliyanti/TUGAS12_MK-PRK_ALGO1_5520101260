@@ -1,0 +1,65 @@
+import csv
+import os
+
+NAMA_FILE = "kontak.csv"
+
+def siapkan_file():
+    """Buat file berisi judul kolom jika belum ada (mode write)."""
+    if not os.path.exists(NAMA_FILE):
+        with open(NAMA_FILE, "w", newline="", encoding="utf-8") as f:
+            csv.writer(f).writerow(["nama", "nomor"])
+
+def baca_kontak():
+    """Baca semua kontak (mode read)."""
+    with open(NAMA_FILE, "r", newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+def tambah_kontak():
+    nama = input("Nama: ").strip()
+    nomor = input("Nomor: ").strip()
+    if not nama or not nomor.isdecimal():
+        print("Data tidak valid.")
+        return
+    with open(NAMA_FILE, "a", newline="", encoding="utf-8") as f:
+        csv.writer(f).writerow([nama, nomor])
+    print("Kontak tersimpan.")
+
+def cetak(daftar):
+    for no, k in enumerate(daftar, 1):
+        print(f"{no}. {k['nama']} - {k['nomor']}")
+
+def tampilkan_semua():
+    daftar = baca_kontak()
+    if daftar:
+        cetak(daftar)
+    else:
+        print("Belum ada kontak.")
+
+def cari_kontak():
+    kata = input("Kata kunci: ").strip().lower()
+    if not kata:
+        print("Kata kunci kosong.")
+        return
+    hasil = [k for k in baca_kontak()
+             if kata in k["nama"].lower() or kata in k["nomor"]]
+    if hasil:
+        cetak(hasil)
+    else:
+        print("Kontak tidak ditemukan.")
+
+def main():
+    siapkan_file()
+    menu = {"1": tambah_kontak, "2": tampilkan_semua, "3": cari_kontak}
+    while True:
+        print("\n=== BUKU TELEPON ===")
+        print("1. Tambah  2. Tampilkan  3. Cari  4. Keluar")
+        pilih = input("Pilih: ")
+        if pilih == "4":
+            break
+        if pilih in menu:
+            menu[pilih]()
+        else:
+            print("Pilihan tidak valid.")
+
+if __name__ == "__main__":
+    main()
